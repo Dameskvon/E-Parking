@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register User Baru - E-Parking</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f4f8ff, #e9f0ff);
+      color: #333;
+    }
+
+    .dashboard-layout { display: flex; min-height: 100vh; }
+
+    /* === SIDEBAR (identik histori_regis) === */
+    .sidebar {
+      width: 250px;
+      background: linear-gradient(180deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-top: 25px;
+      position: fixed;
+      left: 20px;
+      top: 20px;
+      bottom: 20px;
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+      z-index: 1000;
+    }
+
+    .sidebar h2 {
+      width: 100%;
+      text-align: center;
+      margin-bottom: 15px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .sidebar nav { width: 100%; flex: 1; }
+    .sidebar nav ul { list-style: none; width: 100%; }
+
+    .sidebar nav ul li a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      margin: 5px 10px;
+      color: #f0f0f0;
+      text-decoration: none;
+      font-weight: 500;
+      border-radius: 10px;
+      transition: all 0.3s;
+    }
+
+    .sidebar nav ul li a:hover,
+    .sidebar nav ul li a.active {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: white;
+      transform: translateX(5px);
+    }
+
+    .logout {
+      display: block;
+      width: calc(100% - 40px);
+      text-align: center;
+      padding: 12px 0;
+      margin: 20px;
+      background: linear-gradient(90deg, #ff6b6b, #ee0979);
+      color: #fff;
+      font-weight: 600;
+      border-radius: 10px;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+      transition: all 0.3s;
+    }
+
+    .logout:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(238,9,121,0.4);
+    }
+
+    /* === MAIN CONTENT === */
+    .main-content {
+      flex: 1;
+      padding: 30px 40px;
+      margin-left: 290px;
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef3f9 100%);
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 18px 25px;
+      border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 { font-size: 22px; color: #2c3e50; font-weight: 600; }
+
+    .profile-info {
+      background: linear-gradient(90deg, #72e57e, #13c731);
+      color: white;
+      padding: 8px 14px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      box-shadow: 0 4px 10px rgba(19,199,49,0.3);
+    }
+
+    /* === CARD FORM === */
+    .card {
+      background: #fff;
+      padding: 35px 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+      width: 100%;
+      max-width: 600px;
+      margin: 10px auto 0;
+      transform: translateY(-10px);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      color: #0072ff;
+      margin-bottom: 18px;
+      border-left: 4px solid #00c6ff;
+      padding-left: 10px;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 500;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-top: 5px;
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: #0072ff;
+      box-shadow: 0 0 0 2px rgba(0,114,255,0.2);
+    }
+
+    .password-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-container input { width: 100%; padding-right: 40px; }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #666;
+      transition: color 0.3s;
+    }
+
+    .toggle-password:hover { color: #0072ff; }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 22px;
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: white;
+      padding: 12px 0;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0, 114, 255, 0.3);
+    }
+
+    #register-alert {
+      display: none;
+      margin-bottom: 15px;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      padding: 15px;
+      font-size: 14px;
+      color: #555;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    footer span { color: #0072ff; font-weight: 600; }
+
+    @media (max-width: 900px) {
+      .sidebar { position: relative; width: 100%; border-radius: 0; box-shadow: none; }
+      .main-content { margin-left: 0; padding: 25px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <h2>E - Parking</h2>
+      <nav>
+        <ul>
+          <li><a href="admin.html"><i class="fa fa-home"></i> Beranda</a></li>
+          <li><a href="register.html" class="active"><i class="fa fa-user-plus"></i> Register User Baru</a></li>
+          <li><a href="histori_regis.html"><i class="fa fa-history"></i> Histori Registrasi</a></li>
+          <li><a href="laporan.html"><i class="fa fa-file-alt"></i> Laporan Lengkap</a></li>
+          <li><a href="kelola_role.html"><i class="fa fa-users-cog"></i> Kelola Role</a></li>
+          <li><a href="pengaturan.html"><i class="fa fa-cogs"></i> Pengaturan Sistem</a></li>
+        </ul>
+      </nav>
+      <a href="login.html" class="logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </aside>
+
+    <main class="main-content">
+      <header>
+        <h1>Register User</h1>
+        <div class="profile-info" id="profile-info">
+          <i class="fa fa-user-shield"></i> Memuat...
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Form Pendaftaran User</h2>
+        <div id="register-alert"></div>
+
+        <form id="registerForm">
+          <label for="reg-nama">Nama Lengkap:</label>
+          <input type="text" id="reg-nama" placeholder="Masukkan nama lengkap" required>
+
+          <label for="reg-username">Username:</label>
+          <input type="text" id="reg-username" placeholder="Masukkan username" required>
+
+          <label for="reg-password">Password:</label>
+          <div class="password-container">
+            <input type="password" id="reg-password" placeholder="Masukkan password" required>
+            <i class="fa fa-eye toggle-password" id="togglePassword" title="Tampilkan Password"></i>
+          </div>
+
+          <label for="reg-role">Hak Akses (Role):</label>
+          <select id="reg-role" required>
+            <option value="">-- Pilih Role --</option>
+            <option value="admin">Admin</option>
+            <option value="manager">Manager</option>
+            <option value="pegawai">Pegawai</option>
+          </select>
+
+          <button type="submit" class="btn-primary">
+            <i class="fa fa-user-plus"></i> Daftarkan User
+          </button>
+        </form>
+      </section>
+
+      <footer>
+        ©2025 <span>E-Parking</span> — Richard A. Sembiring | Ikhlasun Arifin | Abraham P. Tahiya
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const profileInfo = document.getElementById("profile-info");
+      try {
+        const res = await fetch("api.php?action=get_user");
+        const data = await res.json();
+        if (data.ok && data.user && data.user.nama_lengkap) {
+          profileInfo.innerHTML = `<i class='fa fa-user-shield'></i> ${data.user.nama_lengkap}`;
+        } else {
+          profileInfo.innerHTML = `<i class='fa fa-user-shield'></i> Admin`;
+        }
+      } catch {
+        profileInfo.innerHTML = `<i class='fa fa-user-shield'></i> Gagal Memuat`;
+      }
+
+      const toggle = document.getElementById("togglePassword");
+      const password = document.getElementById("reg-password");
+      toggle.addEventListener("click", () => {
+        const isHidden = password.getAttribute("type") === "password";
+        password.setAttribute("type", isHidden ? "text" : "password");
+        toggle.classList.toggle("fa-eye-slash");
+        toggle.title = isHidden ? "Sembunyikan Password" : "Tampilkan Password";
+      });
+    });
+  </script>
+
+  <script src="register.js"></script>
+</body>
+</html>

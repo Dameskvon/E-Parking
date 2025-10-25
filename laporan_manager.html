@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Parkir - Manager</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f4f8ff, #e9f0ff);
+      color: #333;
+    }
+
+    .dashboard-layout { display: flex; min-height: 100vh; }
+
+    /* === SIDEBAR (identik dengan admin & manager) === */
+    .sidebar {
+      width: 250px;
+      background: linear-gradient(180deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-top: 25px;
+      position: fixed;
+      left: 20px;
+      top: 20px;
+      bottom: 20px;
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+      z-index: 1000;
+    }
+
+    .sidebar h2 {
+      width: 100%;
+      text-align: center;
+      color: #e2e8f0;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .sidebar nav { width: 100%; flex: 1; }
+    .sidebar nav ul { list-style: none; width: 100%; padding: 0; margin: 0; }
+
+    .sidebar nav ul li a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      color: #f0f0f0;
+      text-decoration: none;
+      border-radius: 10px;
+      margin: 5px 10px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .sidebar nav ul li a:hover,
+    .sidebar nav ul li a.active {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      transform: translateX(5px);
+      color: white;
+    }
+
+    .logout {
+      display: block;
+      width: calc(100% - 40px);
+      text-align: center;
+      padding: 12px 0;
+      margin: 20px;
+      background: linear-gradient(90deg, #ff6b6b, #ee0979);
+      color: #fff;
+      font-weight: 600;
+      border-radius: 10px;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+      transition: all 0.3s;
+    }
+
+    .logout:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(238,9,121,0.4);
+    }
+
+    /* === MAIN === */
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      margin-left: 290px;
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef3f9 100%);
+      min-height: 100vh;
+    }
+
+    /* === HEADER === */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 18px 25px;
+      border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: 22px;
+      color: #2c3e50;
+      font-weight: 600;
+    }
+
+    .profile-info {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      box-shadow: 0 4px 10px rgba(0,114,255,0.3);
+    }
+
+    /* === CARD === */
+    .card {
+      background: #fff;
+      padding: 35px 40px;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      color: #0072ff;
+      margin-bottom: 18px;
+      border-left: 4px solid #00c6ff;
+      padding-left: 10px;
+    }
+
+    /* === TABLE === */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    table th, table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    table th {
+      background: #f0f4f8;
+      color: #0072ff;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+
+    tr:hover { background: #f8faff; }
+
+    /* === CHART === */
+    canvas {
+      display: block;
+      margin: 25px auto 10px auto;
+      width: 100% !important;
+      max-width: 1100px;
+      height: 420px !important;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #f7f9ff 100%);
+      padding: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    /* === FOOTER === */
+    footer {
+      text-align: center;
+      margin-top: auto;
+      padding: 15px;
+      font-size: 14px;
+      color: #555;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    footer span {
+      color: #0072ff;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { position: relative; left: 0; width: 100%; border-radius: 0; }
+      .main-content { margin-left: 0; padding: 25px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div>
+        <h2>E - Parking</h2>
+        <nav>
+          <ul>
+            <li><a href="manager.html"><i class="fa fa-home"></i> Dashboard Utama</a></li>
+            <li><a href="laporan_manager.html" class="active"><i class="fa fa-chart-bar"></i> Laporan Parkir</a></li>
+            <li><a href="pengguna.html"><i class="fa fa-users"></i> Kelola Pengguna</a></li>
+            <li><a href="kendaraan.html"><i class="fa fa-car"></i> Data Kendaraan</a></li>
+            <li><a href="pengaturan_manager.html"><i class="fa fa-cogs"></i> Pengaturan</a></li>
+          </ul>
+        </nav>
+      </div>
+      <a href="login.html" class="logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </aside>
+
+    <main class="main-content">
+      <header>
+        <h1>Laporan Parkir - Manager</h1>
+        <span class="profile-info" id="profile-info"><i class="fa fa-user-tie"></i> Memuat...</span>
+      </header>
+
+      <section class="card">
+        <h2>Data Harian (7 Hari Terakhir)</h2>
+        <div id="daily-report">Memuat data...</div>
+        <canvas id="dailyChart"></canvas>
+      </section>
+
+      <section class="card">
+        <h2>Data Bulanan (6 Bulan Terakhir)</h2>
+        <div id="monthly-report">Memuat data...</div>
+        <canvas id="monthlyChart"></canvas>
+      </section>
+
+      <section class="card">
+        <h2>Kendaraan Aktif Sekarang</h2>
+        <div id="active-vehicles">Memuat data...</div>
+      </section>
+
+      <section class="card">
+        <h2>Kendaraan Selesai Hari Ini</h2>
+        <div id="completed-vehicles">Memuat data...</div>
+      </section>
+
+      <footer>
+        ©2025 <span>E-Parking</span> — Richard A. Sembiring | Ikhlasun Arifin | Abraham P. Tahiya
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const res = await fetch("api.php?action=get_user", { credentials: "include" });
+        const data = await res.json();
+        const profile = document.getElementById("profile-info");
+        if (data.ok && data.user && data.user.nama_lengkap) {
+          profile.innerHTML = `<i class='fa fa-user-tie'></i> ${data.user.nama_lengkap}`;
+        } else {
+          profile.innerHTML = `<i class='fa fa-user-tie'></i> Manager`;
+        }
+      } catch {
+        document.getElementById("profile-info").innerHTML = `<i class='fa fa-user-tie'></i> Manager`;
+      }
+
+      await loadDailyReport();
+      await loadMonthlyReport();
+      await loadActiveVehicles();
+      await loadCompletedVehicles();
+    });
+
+    async function loadDailyReport() {
+      const res = await fetch("api.php?action=daily_report");
+      const data = await res.json();
+      if (!data.ok) return document.getElementById("daily-report").innerHTML = "<p>Gagal memuat laporan harian.</p>";
+
+      let html = `<table><thead><tr><th>Tanggal</th><th>Masuk</th><th>Keluar</th><th>Pendapatan</th></tr></thead><tbody>`;
+      const labels=[], masuk=[], keluar=[], pendapatan=[];
+      data.data.forEach(row=>{
+        html += `<tr><td>${row.tanggal}</td><td>${row.jumlah_masuk}</td><td>${row.jumlah_keluar}</td><td>Rp ${parseInt(row.pendapatan).toLocaleString()}</td></tr>`;
+        labels.push(row.tanggal); masuk.push(row.jumlah_masuk); keluar.push(row.jumlah_keluar); pendapatan.push(row.pendapatan);
+      });
+      html += "</tbody></table>";
+      document.getElementById("daily-report").innerHTML = html;
+
+      const ctx = document.getElementById("dailyChart").getContext("2d");
+      const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+      gradient.addColorStop(0, "rgba(0,114,255,0.8)");
+      gradient.addColorStop(1, "rgba(0,198,255,0.2)");
+
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "Masuk", data: masuk, backgroundColor: "rgba(0,123,255,0.7)" },
+            { label: "Keluar", data: keluar, backgroundColor: "rgba(40,167,69,0.7)" },
+            { label: "Pendapatan", data: pendapatan, backgroundColor: gradient }
+          ]
+        },
+        options: { responsive: true, plugins: { legend: { position: "top" } } }
+      });
+    }
+
+    async function loadMonthlyReport() {
+      const res = await fetch("api.php?action=monthly_report");
+      const data = await res.json();
+      if (!data.ok) return document.getElementById("monthly-report").innerHTML = "<p>Gagal memuat laporan bulanan.</p>";
+
+      let html = `<table><thead><tr><th>Bulan</th><th>Total Masuk</th><th>Total Keluar</th><th>Total Pendapatan</th></tr></thead><tbody>`;
+      const labels=[], masuk=[], keluar=[], pendapatan=[];
+      data.data.forEach(row=>{
+        html += `<tr><td>${row.bulan}</td><td>${row.total_masuk}</td><td>${row.total_keluar}</td><td>Rp ${parseInt(row.total_pendapatan).toLocaleString()}</td></tr>`;
+        labels.push(row.bulan); masuk.push(row.total_masuk); keluar.push(row.total_keluar); pendapatan.push(row.total_pendapatan);
+      });
+      html += "</tbody></table>";
+      document.getElementById("monthly-report").innerHTML = html;
+
+      const ctx = document.getElementById("monthlyChart").getContext("2d");
+      const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+      gradient.addColorStop(0, "rgba(156,39,176,0.8)");
+      gradient.addColorStop(1, "rgba(255,64,129,0.3)");
+
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: "Masuk", data: masuk, borderColor: "#007bff", fill: false },
+            { label: "Keluar", data: keluar, borderColor: "#28a745", fill: false },
+            { label: "Pendapatan", data: pendapatan, borderColor: "rgba(156,39,176,0.9)", backgroundColor: gradient, fill: true, tension: 0.4 }
+          ]
+        },
+        options: { responsive: true, plugins: { legend: { position: "top" } } }
+      });
+    }
+
+    async function loadActiveVehicles() {
+      const res = await fetch("api.php?action=list_active");
+      const data = await res.json();
+      if (!data.ok) return document.getElementById("active-vehicles").innerHTML = "<p>Gagal memuat data kendaraan aktif.</p>";
+      if (data.data.length === 0) return document.getElementById("active-vehicles").innerHTML = "<p>Tidak ada kendaraan aktif.</p>";
+
+      let html = "<table><thead><tr><th>ID</th><th>Plat Nomor</th><th>Jenis</th><th>Waktu Masuk</th></tr></thead><tbody>";
+      data.data.forEach(row => html += `<tr><td>${row.tiket_id}</td><td>${row.plat_nomor}</td><td>${row.jenis}</td><td>${row.waktu_masuk}</td></tr>`);
+      html += "</tbody></table>";
+      document.getElementById("active-vehicles").innerHTML = html;
+    }
+
+    async function loadCompletedVehicles() {
+      const res = await fetch("api.php?action=list_completed_tiket");
+      const data = await res.json();
+      if (!data.ok) return document.getElementById("completed-vehicles").innerHTML = "<p>Gagal memuat data kendaraan selesai.</p>";
+      if (data.data.length === 0) return document.getElementById("completed-vehicles").innerHTML = "<p>Belum ada kendaraan selesai hari ini.</p>";
+
+      let html = "<table><thead><tr><th>ID</th><th>Plat Nomor</th><th>Jenis</th><th>Masuk</th><th>Keluar</th><th>Biaya</th></tr></thead><tbody>";
+      data.data.forEach(row => html += `<tr><td>${row.tiket_id}</td><td>${row.plat_nomor}</td><td>${row.jenis}</td><td>${row.waktu_masuk}</td><td>${row.waktu_keluar}</td><td>Rp ${parseInt(row.biaya).toLocaleString()}</td></tr>`);
+      html += "</tbody></table>";
+      document.getElementById("completed-vehicles").innerHTML = html;
+    }
+  </script>
+</body>
+</html>

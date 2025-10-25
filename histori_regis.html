@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Histori Registrasi - E-Parking Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f4f8ff, #e9f0ff);
+      color: #333;
+    }
+
+    .dashboard-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* === SIDEBAR === */
+    .sidebar {
+      width: 250px;
+      background: linear-gradient(180deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-top: 25px;
+      position: fixed;
+      left: 20px;
+      top: 20px;
+      bottom: 20px;
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+      z-index: 1000;
+    }
+
+    .sidebar h2 {
+      width: 100%;
+      text-align: center;
+      margin-bottom: 15px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .sidebar nav {
+      width: 100%;
+      flex: 1;
+    }
+
+    .sidebar nav ul {
+      list-style: none;
+      width: 100%;
+    }
+
+    .sidebar nav ul li a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      margin: 5px 10px;
+      color: #f0f0f0;
+      text-decoration: none;
+      font-weight: 500;
+      border-radius: 10px;
+      transition: all 0.3s;
+    }
+
+    .sidebar nav ul li a:hover,
+    .sidebar nav ul li a.active {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: white;
+      transform: translateX(5px);
+    }
+
+    .logout {
+      display: block;
+      width: calc(100% - 40px);
+      text-align: center;
+      padding: 12px 0;
+      margin: 20px;
+      background: linear-gradient(90deg, #ff6b6b, #ee0979);
+      color: #fff;
+      font-weight: 600;
+      border-radius: 10px;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+      transition: all 0.3s;
+    }
+
+    .logout:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(238,9,121,0.4);
+    }
+
+    /* === MAIN CONTENT === */
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      margin-left: 290px;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef3f9 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 18px 25px;
+      border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: 22px;
+      color: #2c3e50;
+      font-weight: 600;
+    }
+
+    .profile-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: linear-gradient(90deg, #72e57e, #13c731);
+      color: #fff;
+      border-radius: 30px;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(19,199,49,0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .profile-info i { font-size: 14px; }
+
+    .profile-info:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(19,199,49,0.4);
+    }
+
+    /* === CARD === */
+    .card {
+      background: #fff;
+      padding: 28px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      color: #0072ff;
+      margin-bottom: 18px;
+      border-left: 4px solid #00c6ff;
+      padding-left: 10px;
+    }
+
+    /* === SEARCH BAR === */
+    .search-container {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 18px;
+    }
+
+    .search-container input {
+      width: 100%;
+      max-width: 750px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      transition: 0.3s;
+    }
+
+    .search-container input:focus {
+      border-color: #0072ff;
+      outline: none;
+      box-shadow: 0 0 8px rgba(0,114,255,0.25);
+    }
+
+    /* === TABLE === */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    table th, table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+    table th {
+      background: #f0f4f8;
+      color: #0072ff;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+    tr:hover { background: #f8faff; }
+
+    /* === FOOTER === */
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding: 15px;
+      font-size: 14px;
+      color: #555;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    footer span {
+      color: #0072ff;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: relative;
+        left: 0;
+        top: 0;
+        bottom: auto;
+        width: 100%;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .main-content {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <h2>E - Parking</h2>
+      <nav>
+        <ul>
+          <li><a href="admin.html"><i class="fa fa-home"></i> Beranda</a></li>
+          <li><a href="register.html"><i class="fa fa-user-plus"></i> Register User Baru</a></li>
+          <li><a href="histori_regis.html" class="active"><i class="fa fa-history"></i> Histori Registrasi</a></li>
+          <li><a href="laporan.html"><i class="fa fa-file-alt"></i> Laporan Lengkap</a></li>
+          <li><a href="kelola_role.html"><i class="fa fa-users-cog"></i> Kelola Role</a></li>
+          <li><a href="pengaturan.html"><i class="fa fa-cogs"></i> Pengaturan Sistem</a></li>
+        </ul>
+      </nav>
+      <a href="login.html" class="logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </aside>
+
+    <main class="main-content">
+      <header>
+        <h1>Histori Registrasi</h1>
+        <div class="profile-info" id="profile-info">
+          <i class="fa fa-user-shield"></i> Memuat...
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Daftar User Terdaftar</h2>
+        <div class="search-container">
+          <input type="text" id="searchInput" placeholder="🔍 Cari berdasarkan nama, username, atau role...">
+        </div>
+        <div id="user-list"><p>Memuat data...</p></div>
+      </section>
+
+      <footer>
+        ©2025 <span>E-Parking</span> — Richard A. Sembiring | Ikhlasun Arifin | Abraham P. Tahiya
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const profileInfo = document.getElementById("profile-info");
+      try {
+        const res = await fetch("api.php?action=get_user");
+        const data = await res.json();
+        if (data.ok && data.user && data.user.nama_lengkap) {
+          profileInfo.innerHTML = `<i class='fa fa-user-shield'></i> ${data.user.nama_lengkap}`;
+        } else {
+          profileInfo.innerHTML = `<i class='fa fa-user-shield'></i> Admin`;
+        }
+      } catch {
+        profileInfo.innerHTML = `<i class='fa fa-user-shield'></i> Gagal Memuat`;
+      }
+
+      loadRegistrationHistory();
+    });
+
+    async function loadRegistrationHistory() {
+      try {
+        const response = await fetch("api.php?action=list_users");
+        const result = await response.json();
+        const container = document.getElementById('user-list');
+
+        if (!result.ok) {
+          container.innerHTML = `<p>${result.error || 'Gagal memuat data.'}</p>`;
+          return;
+        }
+
+        if (result.data.length === 0) {
+          container.innerHTML = `<p>Tidak ada user terdaftar.</p>`;
+          return;
+        }
+
+        let html = `<table id="userTable">
+                      <thead><tr>
+                        <th>ID</th><th>Username</th><th>Nama Lengkap</th><th>Role</th><th>Tanggal Daftar</th>
+                      </tr></thead><tbody>`;
+        result.data.forEach(user => {
+          html += `<tr>
+                     <td>${user.user_id}</td>
+                     <td>${user.username}</td>
+                     <td>${user.nama_lengkap}</td>
+                     <td>${user.role}</td>
+                     <td>${user.created_at}</td>
+                   </tr>`;
+        });
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', () => filterTable(searchInput.value));
+      } catch (err) {
+        document.getElementById('user-list').innerHTML = `<p style="color:red;">Error: ${err.message}</p>`;
+      }
+    }
+
+    function filterTable(keyword) {
+      const filter = keyword.toLowerCase();
+      const rows = document.querySelectorAll("#userTable tbody tr");
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+      });
+    }
+  </script>
+</body>
+</html>

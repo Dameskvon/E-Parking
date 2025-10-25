@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Kendaraan - Manager</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f4f8ff, #e9f0ff);
+      margin: 0;
+      color: #333;
+    }
+
+    .dashboard-layout { display: flex; min-height: 100vh; }
+
+    /* === SIDEBAR (identik dengan admin.html) === */
+    .sidebar {
+      width: 250px;
+      background: linear-gradient(180deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-top: 25px;
+      position: fixed;
+      left: 20px;
+      top: 20px;
+      bottom: 20px;
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+      z-index: 1000;
+    }
+
+    .sidebar h2 {
+      width: 100%;
+      text-align: center;
+      color: #e2e8f0;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .sidebar nav { width: 100%; flex: 1; }
+    .sidebar nav ul { list-style: none; width: 100%; padding: 0; margin: 0; }
+
+    .sidebar nav ul li a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      color: #f0f0f0;
+      text-decoration: none;
+      border-radius: 10px;
+      margin: 5px 10px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .sidebar nav ul li a:hover,
+    .sidebar nav ul li a.active {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      transform: translateX(5px);
+      color: white;
+    }
+
+    .logout {
+      display: block;
+      width: calc(100% - 40px);
+      text-align: center;
+      padding: 12px 0;
+      margin: 20px;
+      background: linear-gradient(90deg, #ff6b6b, #ee0979);
+      color: #fff;
+      font-weight: 600;
+      border-radius: 10px;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+      transition: all 0.3s;
+    }
+
+    .logout:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(238,9,121,0.4);
+    }
+
+    /* === MAIN CONTENT === */
+    .main-content {
+      flex: 1;
+      margin-left: 290px;
+      padding: 40px 60px;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef3f9 100%);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* === HEADER === */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 18px 25px;
+      border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      margin-bottom: 25px;
+    }
+
+    header h1 {
+      font-size: 22px;
+      color: #2c3e50;
+      font-weight: 600;
+    }
+
+    .profile-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: #fff;
+      border-radius: 30px;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(0,114,255,0.3);
+    }
+
+    /* === CARD === */
+    .card {
+      background: #fff;
+      padding: 35px 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      color: #0072ff;
+      border-left: 4px solid #00c6ff;
+      padding-left: 10px;
+      margin-bottom: 20px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .row .card {
+      flex: 1 1 250px;
+      background: linear-gradient(180deg, #f9fbff, #eef3f9);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+      text-align: center;
+      padding: 25px 20px;
+    }
+
+    .row .card h3 { color: #2c3e50; margin: 0; }
+    .row .card p { font-size: 22px; color: #0072ff; font-weight: 700; margin-top: 8px; }
+
+    /* === TABLE === */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    table th, table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+
+    table th {
+      background: #0072ff;
+      color: #fff;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+
+    tr:hover { background: #f8faff; }
+
+    /* === FOOTER === */
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding: 15px;
+      font-size: 14px;
+      color: #555;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    footer span { color: #0072ff; font-weight: 600; }
+
+    @media (max-width: 900px) {
+      .sidebar { position: relative; width: 100%; margin: 0; border-radius: 0; }
+      .main-content { margin-left: 0; padding: 25px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <h2>E - Parking</h2>
+      <nav>
+        <ul>
+          <li><a href="manager.html"><i class="fa fa-home"></i> Dashboard Utama</a></li>
+          <li><a href="laporan_manager.html"><i class="fa fa-chart-bar"></i> Laporan Parkir</a></li>
+          <li><a href="pengguna.html"><i class="fa fa-users"></i> Kelola Pengguna</a></li>
+          <li><a href="kendaraan.html" class="active"><i class="fa fa-car"></i> Data Kendaraan</a></li>
+          <li><a href="pengaturan_manager.html"><i class="fa fa-cogs"></i> Pengaturan</a></li>
+        </ul>
+      </nav>
+      <a href="login.html" class="logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </aside>
+
+    <main class="main-content">
+      <header>
+        <h1>Data Kendaraan - Manager</h1>
+        <div class="profile-info" id="profile-info">
+          <i class="fa fa-user-tie"></i> Memuat...
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Ringkasan Hari Ini</h2>
+        <div class="row">
+          <div class="card"><h3>Kendaraan Aktif</h3><p id="total-aktif">0</p></div>
+          <div class="card"><h3>Kendaraan Masuk</h3><p id="total-masuk">0</p></div>
+          <div class="card"><h3>Kendaraan Keluar</h3><p id="total-keluar">0</p></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Kendaraan Sedang Parkir</h2>
+        <div id="kendaraan-aktif"><p>Memuat data...</p></div>
+      </section>
+
+      <section class="card">
+        <h2>Kendaraan Keluar Hari Ini</h2>
+        <div id="kendaraan-selesai"><p>Memuat data...</p></div>
+      </section>
+
+      <footer>
+        ©2025 <span>E-Parking</span> — Richard A. Sembiring | Ikhlasun Arifin | Abraham P. Tahiya
+      </footer>
+    </main>
+  </div>
+
+  <script src="logout.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const profileInfo = document.getElementById("profile-info");
+      try {
+        const res = await fetch("api.php?action=get_user", { credentials: "include" });
+        const data = await res.json();
+        if (data.ok && data.user && data.user.nama_lengkap) {
+          profileInfo.innerHTML = `<i class='fa fa-user-tie'></i> ${data.user.nama_lengkap}`;
+        } else {
+          profileInfo.innerHTML = `<i class='fa fa-user-tie'></i> Manager`;
+        }
+      } catch {
+        profileInfo.innerHTML = `<i class='fa fa-user-tie'></i> Manager`;
+      }
+
+      await loadVehicleStats();
+      await loadActiveVehicles();
+      await loadCompletedVehicles();
+    });
+
+    async function loadVehicleStats() {
+      try {
+        const response = await fetch("api.php?action=vehicle_stats");
+        const result = await response.json();
+        if (!result.ok) return;
+        document.getElementById('total-aktif').textContent = result.total_aktif || 0;
+        document.getElementById('total-masuk').textContent = result.total_masuk || 0;
+        document.getElementById('total-keluar').textContent = result.total_keluar || 0;
+      } catch (error) {
+        console.error('Error loading vehicle stats:', error);
+      }
+    }
+
+    async function loadActiveVehicles() {
+      try {
+        const response = await fetch("api.php?action=list_active");
+        const result = await response.json();
+        const container = document.getElementById('kendaraan-aktif');
+        if (!result.ok || !result.data.length) {
+          container.innerHTML = '<p>Tidak ada kendaraan sedang parkir.</p>';
+          return;
+        }
+        let html = '<table><thead><tr><th>ID Tiket</th><th>Plat Nomor</th><th>Jenis</th><th>Waktu Masuk</th></tr></thead><tbody>';
+        result.data.forEach(v => {
+          html += `<tr><td>${v.tiket_id}</td><td>${v.plat_nomor}</td><td>${v.jenis}</td><td>${v.waktu_masuk}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        container.innerHTML = html;
+      } catch {
+        document.getElementById('kendaraan-aktif').innerHTML = '<p>Gagal memuat data kendaraan aktif.</p>';
+      }
+    }
+
+    async function loadCompletedVehicles() {
+      try {
+        const response = await fetch("api.php?action=list_completed_tickets");
+        const result = await response.json();
+        const container = document.getElementById('kendaraan-selesai');
+        if (!result.ok || !result.data.length) {
+          container.innerHTML = '<p>Tidak ada kendaraan keluar hari ini.</p>';
+          return;
+        }
+        let html = '<table><thead><tr><th>ID Tiket</th><th>Plat Nomor</th><th>Jenis</th><th>Masuk</th><th>Keluar</th><th>Biaya</th></tr></thead><tbody>';
+        result.data.forEach(v => {
+          html += `<tr><td>${v.tiket_id}</td><td>${v.plat_nomor}</td><td>${v.jenis}</td><td>${v.waktu_masuk}</td><td>${v.waktu_keluar}</td><td>Rp ${parseInt(v.biaya).toLocaleString('id-ID')}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        container.innerHTML = html;
+      } catch {
+        document.getElementById('kendaraan-selesai').innerHTML = '<p>Gagal memuat data kendaraan selesai.</p>';
+      }
+    }
+  </script>
+</body>
+</html>

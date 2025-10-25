@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Manager - E-Parking</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f4f8ff, #e9f0ff);
+      color: #333;
+    }
+
+    .dashboard-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* === SIDEBAR (disamakan dengan admin) === */
+    .sidebar {
+      width: 250px;
+      background: linear-gradient(180deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-top: 25px;
+      position: fixed;
+      left: 20px;
+      top: 20px;
+      bottom: 20px;
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+      z-index: 1000;
+    }
+
+    .sidebar h2 {
+      width: 100%;
+      text-align: center;
+      margin-bottom: 15px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .sidebar nav {
+      width: 100%;
+      flex: 1;
+    }
+
+    .sidebar nav ul {
+      list-style: none;
+      width: 100%;
+    }
+
+    .sidebar nav ul li a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      margin: 5px 10px;
+      color: #f0f0f0;
+      text-decoration: none;
+      font-weight: 500;
+      border-radius: 10px;
+      transition: all 0.3s;
+    }
+
+    .sidebar nav ul li a:hover,
+    .sidebar nav ul li a.active {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: white;
+      transform: translateX(5px);
+    }
+
+    .logout {
+      display: block;
+      width: calc(100% - 40px);
+      text-align: center;
+      padding: 12px 0;
+      margin: 20px;
+      background: linear-gradient(90deg, #ff6b6b, #ee0979);
+      color: #fff;
+      font-weight: 600;
+      border-radius: 10px;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+      transition: all 0.3s;
+    }
+
+    .logout:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(238,9,121,0.4);
+    }
+
+    /* === MAIN CONTENT === */
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      margin-left: 290px;
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef3f9 100%);
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 18px 25px;
+      border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: 22px;
+      color: #2c3e50;
+      font-weight: 600;
+    }
+
+    .profile-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: #fff;
+      border-radius: 30px;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(0,114,255,0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .profile-info:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0,114,255,0.4);
+    }
+
+    /* === CARD === */
+    .card {
+      background: #fff;
+      padding: 28px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      color: #0072ff;
+      margin-bottom: 18px;
+      border-left: 4px solid #00c6ff;
+      padding-left: 10px;
+    }
+
+    .summary-row {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .summary-box {
+      flex: 1;
+      min-width: 250px;
+      background: linear-gradient(180deg, #f9fbff, #eef3f9);
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+      text-align: center;
+      padding: 25px 20px;
+      transition: transform 0.2s;
+    }
+
+    .summary-box:hover { transform: translateY(-4px); }
+    .summary-box h3 { color: #2c3e50; font-size: 16px; margin-bottom: 10px; }
+    .summary-box p { font-size: 22px; color: #0072ff; font-weight: 700; margin: 0; }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding: 15px;
+      font-size: 14px;
+      color: #555;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    footer span {
+      color: #0072ff;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: relative;
+        left: 0;
+        top: 0;
+        bottom: auto;
+        width: 100%;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .main-content {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <h2>E - Parking</h2>
+      <nav>
+        <ul>
+          <li><a href="manager.html" class="active"><i class="fa fa-home"></i> Dashboard Utama</a></li>
+          <li><a href="laporan_manager.html"><i class="fa fa-chart-bar"></i> Laporan Parkir</a></li>
+          <li><a href="pengguna.html"><i class="fa fa-users"></i> Kelola Pengguna</a></li>
+          <li><a href="kendaraan.html"><i class="fa fa-car"></i> Data Kendaraan</a></li>
+          <li><a href="pengaturan_manager.html"><i class="fa fa-cogs"></i> Pengaturan</a></li>
+        </ul>
+      </nav>
+      <a href="login.html" class="logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </aside>
+
+    <main class="main-content">
+      <header>
+        <h1>Dashboard Manager</h1>
+        <div class="profile-info" id="profile-info">
+          <i class="fa fa-user-tie"></i> Memuat...
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Ringkasan Hari Ini</h2>
+        <div class="summary-row">
+          <div class="summary-box">
+            <h3>Total Kendaraan Masuk</h3>
+            <p id="total-masuk">0</p>
+          </div>
+          <div class="summary-box">
+            <h3>Kendaraan Aktif</h3>
+            <p id="total-aktif">0</p>
+          </div>
+          <div class="summary-box">
+            <h3>Pendapatan Hari Ini</h3>
+            <p id="pendapatan-hari-ini">Rp 0</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Laporan Cepat</h2>
+        <p>Lihat laporan lengkap di menu <b>Laporan Parkir</b> untuk detail harian, mingguan, atau bulanan.</p>
+      </section>
+
+      <footer>
+        ©2025 <span>E-Parking</span> — Richard A. Sembiring | Ikhlasun Arifin | Abraham P. Tahiya
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const profileInfo = document.getElementById("profile-info");
+      try {
+        const res = await fetch("api.php?action=get_user", { credentials: "include" });
+        const data = await res.json();
+        if (data.ok && data.user && data.user.nama_lengkap) {
+          profileInfo.innerHTML = `<i class='fa fa-user-tie'></i> ${data.user.nama_lengkap}`;
+        } else {
+          profileInfo.innerHTML = `<i class='fa fa-user-tie'></i> Manager`;
+        }
+      } catch {
+        profileInfo.innerHTML = `<i class='fa fa-user-tie'></i> Manager`;
+      }
+
+      try {
+        const response = await fetch("api.php?action=dashboard_stats");
+        const result = await response.json();
+        if (result.ok) {
+          document.getElementById("total-masuk").textContent = result.total_masuk || 0;
+          document.getElementById("total-aktif").textContent = result.total_aktif || 0;
+          document.getElementById("pendapatan-hari-ini").textContent =
+            "Rp " + (parseInt(result.pendapatan_hari_ini) || 0).toLocaleString("id-ID");
+        }
+      } catch {
+        console.log("Gagal memuat data dashboard");
+      }
+    });
+  </script>
+</body>
+</html>

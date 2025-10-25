@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Sistem Parkir</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #e8f0ff, #f9fcff);
+    }
+
+    .login-container {
+      background: #ffffff;
+      padding: 40px 35px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      animation: slideIn 0.6s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .login-container h2 {
+      margin-bottom: 25px;
+      font-size: 22px;
+      color: #2c3e50;
+    }
+
+    .login-container h2 i {
+      color: #007bff;
+      margin-right: 8px;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      margin-top: 12px;
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-top: 6px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 40px 12px 12px;
+      border: 1px solid #dce3f0;
+      border-radius: 10px;
+      outline: none;
+      transition: all 0.3s;
+      background: #f9fbff;
+    }
+
+    .input-group input:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 5px rgba(0,123,255,0.2);
+      background: #fff;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #777;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+
+    .toggle-password:hover { color: #007bff; }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 20px;
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 5px 15px rgba(0,114,255,0.3);
+    }
+
+    button:hover {
+      opacity: 0.95;
+      transform: translateY(-2px);
+    }
+
+    /* ALERT BOX */
+    #login-alert {
+      display: none;
+      margin-bottom: 15px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    #login-alert.success {
+      background: #e8fff1;
+      color: #2e7d32;
+      border: 1px solid #81c784;
+    }
+
+    #login-alert.error {
+      background: #ffe8e8;
+      color: #c62828;
+      border: 1px solid #ef9a9a;
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #888;
+    }
+
+    footer b { color: #007bff; }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2><i class="fa fa-sign-in-alt"></i> Login Sistem eParkir</h2>
+
+    <div id="login-alert"></div>
+
+    <form id="loginForm">
+      <label for="username-input">Username</label>
+      <div class="input-group">
+        <input type="text" id="username-input" name="username" placeholder="Masukkan username" required />
+      </div>
+
+      <label for="password-input">Password</label>
+      <div class="input-group">
+        <input type="password" id="password-input" name="password" placeholder="Masukkan password" required />
+        <i class="fa fa-eye toggle-password" id="togglePassword"></i>
+      </div>
+
+      <button type="submit"><i class="fa fa-sign-in-alt"></i> Login</button>
+    </form>
+
+    <footer>
+      <p>©2025 <b>E-Parking</b> — Richard Ananta Sembiring | Ikhlasun Arifin | Abraham Paulo Tahiya</p> 
+    </footer>
+  </div>
+
+  <script src="login.js"></script>
+  <script>
+    // === Toggle Password ===
+    const togglePassword = document.getElementById("togglePassword");
+    const passwordInput = document.getElementById("password-input");
+    togglePassword.addEventListener("click", () => {
+      const type = passwordInput.type === "password" ? "text" : "password";
+      passwordInput.type = type;
+      togglePassword.classList.toggle("fa-eye");
+      togglePassword.classList.toggle("fa-eye-slash");
+    });
+
+    // === Custom Alert ===
+    const alertBox = document.getElementById("login-alert");
+    function showAlert(message, type) {
+      alertBox.textContent = message;
+      alertBox.className = type;
+      alertBox.style.display = "block";
+      setTimeout(() => (alertBox.style.display = "none"), 3000);
+    }
+
+    // === Simulasi Login Handler (ganti sesuai login.js kamu) ===
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username-input").value.trim();
+      const password = document.getElementById("password-input").value.trim();
+
+      if (!username || !password) {
+        showAlert("Harap isi semua field!", "error");
+        return;
+      }
+
+      // Contoh API Request (gunakan api.php sesungguhnya)
+      try {
+        const res = await fetch("api.php?action=login", {
+          method: "POST",
+          body: new FormData(e.target),
+          credentials: "include",
+        });
+        const result = await res.json();
+
+        if (result.ok && result.user) {
+          showAlert("Login berhasil!", "success");
+          setTimeout(() => {
+            if (result.user.role === "admin") window.location.href = "admin.html";
+            else if (result.user.role === "manager") window.location.href = "manager.html";
+            else if (result.user.role === "pegawai") window.location.href = "pegawai.html";
+          }, 1000);
+        } else {
+          showAlert("Username atau password salah!", "error");
+        }
+      } catch {
+        showAlert("Gagal terhubung ke server!", "error");
+      }
+    });
+  </script>
+</body>
+</html>

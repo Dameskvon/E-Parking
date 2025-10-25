@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Input Kendaraan - Pegawai</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f4f8ff, #e9f0ff);
+      color: #333;
+    }
+
+    .dashboard-layout { display: flex; min-height: 100vh; }
+
+    /* === SIDEBAR (identik admin) === */
+    .sidebar {
+      width: 250px;
+      background: linear-gradient(180deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: fixed;
+      left: 20px;
+      top: 20px;
+      bottom: 20px;
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+      padding-top: 25px;
+      z-index: 1000;
+    }
+
+    .sidebar h2 { width: 100%; text-align: center; color: #e2e8f0; margin-bottom: 15px; font-weight: 600; }
+    .sidebar nav { width: 100%; flex: 1; }
+
+    .sidebar nav ul { list-style: none; width: 100%; padding: 0; margin: 0; }
+    .sidebar nav ul li a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 20px; color: #f0f0f0; text-decoration: none;
+      border-radius: 10px; margin: 5px 10px; font-weight: 500;
+      transition: all 0.3s;
+    }
+    .sidebar nav ul li a:hover, .sidebar nav ul li a.active {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      transform: translateX(5px); color: white;
+    }
+    .logout {
+      display: block; width: calc(100% - 40px); text-align: center;
+      padding: 12px 0; margin: 20px;
+      background: linear-gradient(90deg, #ff6b6b, #ee0979);
+      color: #fff; font-weight: 600; border-radius: 10px; text-decoration: none;
+      box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+      transition: all 0.3s;
+    }
+    .logout:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(238,9,121,0.4); }
+
+    /* === MAIN CONTENT === */
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      margin-left: 290px;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef3f9 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      min-height: 100vh;
+    }
+
+    /* === HEADER === */
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #fff; padding: 18px 25px; border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      position: sticky; top: 0; z-index: 10;
+    }
+
+    header h1 { font-size: 22px; color: #2c3e50; font-weight: 600; }
+    .profile-info {
+      background: linear-gradient(90deg, #ee6afa, #3e0244);
+      color: white; padding: 8px 14px; border-radius: 20px;
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 500; box-shadow: 0 4px 10px rgba(0,114,255,0.3);
+    }
+
+    /* === CARD === */
+    .card {
+      background: #fff; padding: 30px; border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); }
+    .card h2 {
+      font-size: 18px; color: #0072ff; margin-bottom: 18px;
+      border-left: 4px solid #00c6ff; padding-left: 10px;
+    }
+
+    /* === FORM === */
+    .form-input { display: flex; flex-direction: column; gap: 18px; }
+    .form-group { display: flex; flex-direction: column; }
+    label { margin-bottom: 6px; font-weight: 600; color: #2c3e50; }
+    input, select {
+      padding: 12px; border-radius: 8px; border: 1px solid #ccc;
+      font-size: 15px; outline: none; transition: 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: #0072ff; box-shadow: 0 0 4px rgba(0, 114, 255, 0.2);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #0072ff, #00c6ff);
+      color: white; border: none; padding: 12px; font-size: 15px;
+      font-weight: 600; border-radius: 10px; cursor: pointer; transition: 0.3s;
+    }
+    .btn-primary:hover {
+      opacity: 0.9; transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0, 114, 255, 0.3);
+    }
+
+    /* === NOTIFIKASI HIJAU === */
+    .notif-success {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: linear-gradient(90deg, #28a745, #5cd85a);
+      color: white;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-weight: 500;
+      box-shadow: 0 6px 15px rgba(40,167,69,0.3);
+      animation: fadeInOut 3s ease forwards;
+      z-index: 9999;
+    }
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateY(-10px); }
+      10%, 90% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-10px); }
+    }
+
+    footer {
+      text-align: center; margin-top: 40px; padding: 15px; font-size: 14px;
+      color: #555; background: #fff; border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    footer span { color: #0072ff; font-weight: 600; }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h2>E - Parking</h2>
+      <nav>
+        <ul>
+          <li><a href="pegawai.html"><i class="fa fa-home"></i> Beranda</a></li>
+          <li><a href="input_kendaraan.html" class="active"><i class="fa fa-car"></i> Input Kendaraan</a></li>
+          <li><a href="proses_keluar.html"><i class="fa fa-door-open"></i> Proses Keluar</a></li>
+          <li><a href="histori_keluar.html"><i class="fa fa-history"></i> Histori Keluar</a></li>
+        </ul>
+      </nav>
+      <a href="login.html" id="logout-link" class="logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header>
+        <h1>Input Kendaraan Masuk</h1>
+        <div class="profile-info" id="profile-info">
+          <i class="fa fa-user-tie"></i> Memuat...
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Form Input Kendaraan</h2>
+        <form id="form-kendaraan" class="form-input">
+          <div class="form-group">
+            <label for="plat">Plat Nomor:</label>
+            <input type="text" id="plat" name="plat" placeholder="Contoh: B 1234 XYZ" required>
+          </div>
+          <div class="form-group">
+            <label for="jenis">Jenis Kendaraan:</label>
+            <select id="jenis" name="jenis" required>
+              <option value="motor">Motor</option>
+              <option value="mobil">Mobil</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary">
+            <i class="fa fa-plus-circle"></i> Tambah Kendaraan
+          </button>
+        </form>
+      </section>
+
+      <footer>
+        ©2025 <span>E-Parking</span> — Richard A. Sembiring | Ikhlasun Arifin | Abraham P. Tahiya
+      </footer>
+    </main>
+  </div>
+
+  <script src="logout.js"></script>
+  <script>
+    function showSuccess(msg) {
+      const notif = document.createElement("div");
+      notif.className = "notif-success";
+      notif.textContent = msg;
+      document.body.appendChild(notif);
+      setTimeout(() => notif.remove(), 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const profileInfo = document.getElementById("profile-info");
+      try {
+        const res = await fetch("api.php?action=get_user", { credentials: "include" });
+        const data = await res.json();
+        if (data.ok && data.user && data.user.nama_lengkap)
+          profileInfo.innerHTML = `<i class='fa fa-user-tie'></i> ${data.user.nama_lengkap}`;
+        else profileInfo.innerHTML = `<i class='fa fa-user-tie'></i> Pegawai`;
+      } catch { profileInfo.innerHTML = `<i class='fa fa-user-tie'></i> Pegawai`; }
+
+      document.getElementById("form-kendaraan").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const plat = document.getElementById("plat").value.trim();
+        const jenis = document.getElementById("jenis").value;
+
+        if (!plat) { alert("Plat nomor wajib diisi!"); return; }
+
+        const formData = new FormData();
+        formData.append("plat", plat);
+        formData.append("jenis", jenis);
+
+        try {
+          const response = await fetch("api.php?action=create_ticket", { method: "POST", body: formData });
+          const result = await response.json();
+          if (result.ok) {
+            showSuccess("✅ Kendaraan berhasil ditambahkan!");
+            document.getElementById("form-kendaraan").reset();
+          } else {
+            alert("Gagal tambah kendaraan: " + (result.error || "Coba lagi"));
+          }
+        } catch {
+          alert("Gagal terhubung ke server.");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

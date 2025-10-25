@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengaturan Sistem - E-Parking Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f4f8ff, #e9f0ff);
+      color: #333;
+    }
+
+    .dashboard-layout { display: flex; min-height: 100vh; }
+
+    /* === SIDEBAR (identik dengan histori_regis.html) === */
+    .sidebar {
+      width: 250px;
+      background: linear-gradient(180deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-top: 25px;
+      position: fixed;
+      left: 20px;
+      top: 20px;
+      bottom: 20px;
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+      z-index: 1000;
+    }
+
+    .sidebar h2 {
+      width: 100%;
+      text-align: center;
+      margin-bottom: 15px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .sidebar nav { width: 100%; flex: 1; }
+    .sidebar nav ul { list-style: none; width: 100%; }
+
+    .sidebar nav ul li a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      margin: 5px 10px;
+      color: #f0f0f0;
+      text-decoration: none;
+      font-weight: 500;
+      border-radius: 10px;
+      transition: all 0.3s;
+    }
+
+    .sidebar nav ul li a:hover,
+    .sidebar nav ul li a.active {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: white;
+      transform: translateX(5px);
+    }
+
+    .logout {
+      display: block;
+      width: calc(100% - 40px);
+      text-align: center;
+      padding: 12px 0;
+      margin: 20px;
+      background: linear-gradient(90deg, #ff6b6b, #ee0979);
+      color: #fff;
+      font-weight: 600;
+      border-radius: 10px;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+      transition: all 0.3s;
+    }
+
+    .logout:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(238,9,121,0.4);
+    }
+
+    /* === MAIN CONTENT === */
+    .main-content {
+      flex: 1;
+      margin-left: 290px;
+      padding: 40px;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef3f9 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 18px 25px;
+      border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+
+    .profile-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(90deg, #72e57e, #13c731);
+      padding: 8px 16px;
+      border-radius: 30px;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(19,199,49,0.3);
+    }
+
+    /* === CARD === */
+    .card {
+      background: #fff;
+      padding: 35px 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      color: #0072ff;
+      border-left: 4px solid #00c6ff;
+      padding-left: 10px;
+      margin-bottom: 20px;
+    }
+
+    form label {
+      font-weight: 600;
+      color: #2c3e50;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      background: #f8faff;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #0072ff;
+      box-shadow: 0 0 5px rgba(0,114,255,0.3);
+      outline: none;
+    }
+
+    button {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.3s;
+    }
+
+    button:hover { transform: scale(1.03); opacity: 0.9; }
+
+    .btn-danger {
+      background: linear-gradient(90deg, #ff6b6b, #ee0979);
+    }
+
+    .row { display: flex; flex-wrap: wrap; gap: 20px; }
+    .row > div { flex: 1 1 250px; }
+
+    footer {
+      text-align: center;
+      margin-top: auto;
+      padding: 15px;
+      font-size: 14px;
+      color: #555;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    footer span { color: #0072ff; font-weight: 600; }
+
+    #alert-box {
+      display: none;
+      margin: 0 auto 20px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      max-width: 500px;
+      text-align: center;
+      transition: 0.4s;
+    }
+
+    #alert-box.success {
+      display: block;
+      background: #e6ffe6;
+      color: #0b8f23;
+      border: 1px solid #13c731;
+      box-shadow: 0 3px 10px rgba(0,255,0,0.1);
+    }
+
+    #alert-box.error {
+      display: block;
+      background: #ffeaea;
+      color: #b81e1e;
+      border: 1px solid #ff4444;
+      box-shadow: 0 3px 10px rgba(255,0,0,0.1);
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { position: relative; width: 100%; border-radius: 0; box-shadow: none; }
+      .main-content { margin-left: 0; padding: 25px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <h2>E - Parking</h2>
+      <nav>
+        <ul>
+          <li><a href="admin.html"><i class="fa fa-home"></i> Beranda</a></li>
+          <li><a href="register.html"><i class="fa fa-user-plus"></i> Register User Baru</a></li>
+          <li><a href="histori_regis.html"><i class="fa fa-history"></i> Histori Registrasi</a></li>
+          <li><a href="laporan.html"><i class="fa fa-file-alt"></i> Laporan Lengkap</a></li>
+          <li><a href="kelola_role.html"><i class="fa fa-users-cog"></i> Kelola Role</a></li>
+          <li><a href="pengaturan.html" class="active"><i class="fa fa-cogs"></i> Pengaturan Sistem</a></li>
+        </ul>
+      </nav>
+      <a href="login.html" class="logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </aside>
+
+    <main class="main-content">
+      <header>
+        <h1>Pengaturan Sistem</h1>
+        <div class="profile-info" id="profile-info">
+          <i class="fa fa-user-shield"></i> Memuat...
+        </div>
+      </header>
+
+      <div id="alert-box"></div>
+
+      <section class="card">
+        <h2>Atur Tarif Parkir</h2>
+        <form id="tarif-form" class="row">
+          <div>
+            <label>Tarif Motor (per jam):</label>
+            <input type="number" id="tarif-motor" required placeholder="Contoh: 2000">
+          </div>
+          <div>
+            <label>Tarif Mobil (per jam):</label>
+            <input type="number" id="tarif-mobil" required placeholder="Contoh: 5000">
+          </div>
+          <button type="submit"><i class="fa fa-save"></i> Simpan Tarif</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Kapasitas Parkir</h2>
+        <form id="kapasitas-form" class="row">
+          <div>
+            <label>Kapasitas Motor:</label>
+            <input type="number" id="kapasitas-motor" required placeholder="Contoh: 50">
+          </div>
+          <div>
+            <label>Kapasitas Mobil:</label>
+            <input type="number" id="kapasitas-mobil" required placeholder="Contoh: 30">
+          </div>
+          <button type="submit"><i class="fa fa-save"></i> Simpan Kapasitas</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Informasi Sistem</h2>
+        <form id="info-form">
+          <div>
+            <label>Nama Sistem:</label>
+            <input type="text" id="nama-sistem" required placeholder="Contoh: Sistem Parkir Legal">
+          </div>
+          <div>
+            <label>Deskripsi:</label>
+            <textarea id="deskripsi" rows="3" placeholder="Deskripsi sistem..."></textarea>
+          </div>
+          <button type="submit"><i class="fa fa-save"></i> Simpan Informasi</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Reset Data Tiket</h2>
+        <p><strong>Peringatan:</strong> Tindakan ini akan menghapus semua data tiket dan tidak bisa dibatalkan.</p>
+        <button id="btn-reset" class="btn-danger"><i class="fa fa-trash"></i> Reset Semua Data</button>
+      </section>
+
+      <footer>
+        ©2025 <span>E-Parking</span> — Richard A. Sembiring | Ikhlasun Arifin | Abraham P. Tahiya
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const alertBox = document.getElementById("alert-box");
+
+    function showAlert(type, message) {
+      alertBox.textContent = message;
+      alertBox.className = type === "success" ? "success" : "error";
+      alertBox.style.display = "block";
+      setTimeout(() => alertBox.style.display = "none", 3000);
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const profileInfo = document.getElementById("profile-info");
+      try {
+        const res = await fetch("api.php?action=get_user");
+        const data = await res.json();
+        if (data.ok && data.user && data.user.nama_lengkap) {
+          profileInfo.innerHTML = `<i class="fa fa-user-shield"></i> ${data.user.nama_lengkap}`;
+        } else {
+          profileInfo.innerHTML = `<i class="fa fa-user-shield"></i> Admin`;
+        }
+      } catch {
+        profileInfo.innerHTML = `<i class="fa fa-user-shield"></i> Gagal Memuat`;
+      }
+
+      await loadSettings();
+      document.getElementById("tarif-form").addEventListener("submit", saveTarif);
+      document.getElementById("kapasitas-form").addEventListener("submit", saveKapasitas);
+      document.getElementById("info-form").addEventListener("submit", saveInfo);
+      document.getElementById("btn-reset").addEventListener("click", resetData);
+    });
+
+    async function loadSettings() {
+      try {
+        const res = await fetch("api.php?action=get_settings");
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById("tarif-motor").value = data.settings.tarif_motor || "";
+          document.getElementById("tarif-mobil").value = data.settings.tarif_mobil || "";
+          document.getElementById("kapasitas-motor").value = data.settings.kapasitas_motor || "";
+          document.getElementById("kapasitas-mobil").value = data.settings.kapasitas_mobil || "";
+          document.getElementById("nama-sistem").value = data.settings.nama_sistem || "";
+          document.getElementById("deskripsi").value = data.settings.deskripsi || "";
+        }
+      } catch { showAlert("error", "Gagal memuat pengaturan!"); }
+    }
+
+    async function saveTarif(e) {
+      e.preventDefault();
+      const form = new FormData();
+      form.append("tarif_motor", document.getElementById("tarif-motor").value);
+      form.append("tarif_mobil", document.getElementById("tarif-mobil").value);
+      try {
+        const res = await fetch("api.php?action=update_tarif", { method: "POST", body: form });
+        const data = await res.json();
+        showAlert(data.ok ? "success" : "error", data.ok ? "Tarif berhasil disimpan!" : "Gagal menyimpan tarif!");
+      } catch { showAlert("error", "Koneksi gagal!"); }
+    }
+
+    async function saveKapasitas(e) {
+      e.preventDefault();
+      const form = new FormData();
+      form.append("kapasitas_motor", document.getElementById("kapasitas-motor").value);
+      form.append("kapasitas_mobil", document.getElementById("kapasitas-mobil").value);
+      try {
+        const res = await fetch("api.php?action=update_kapasitas", { method: "POST", body: form });
+        const data = await res.json();
+        showAlert(data.ok ? "success" : "error", data.ok ? "Kapasitas berhasil disimpan!" : "Gagal menyimpan kapasitas!");
+      } catch { showAlert("error", "Koneksi gagal!"); }
+    }
+
+    async function saveInfo(e) {
+      e.preventDefault();
+      const form = new FormData();
+      form.append("nama_sistem", document.getElementById("nama-sistem").value);
+      form.append("deskripsi", document.getElementById("deskripsi").value);
+      try {
+        const res = await fetch("api.php?action=update_info", { method: "POST", body: form });
+        const data = await res.json();
+        showAlert(data.ok ? "success" : "error", data.ok ? "Informasi berhasil diperbarui!" : "Gagal memperbarui informasi!");
+      } catch { showAlert("error", "Koneksi gagal!"); }
+    }
+
+    async function resetData() {
+      if (!confirm("Yakin ingin menghapus semua data tiket?")) return;
+      try {
+        const res = await fetch("api.php?action=reset_data", { method: "POST" });
+        const data = await res.json();
+        showAlert(data.ok ? "success" : "error", data.ok ? "Semua data tiket berhasil direset!" : "Gagal mereset data!");
+      } catch { showAlert("error", "Gagal menghubungi server!"); }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proses Kendaraan Keluar - Pegawai</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f4f8ff, #e9f0ff);
+      color: #333;
+    }
+
+    .dashboard-layout { display: flex; min-height: 100vh; }
+
+    /* === SIDEBAR === */
+    .sidebar {
+      width: 250px;
+      background: linear-gradient(180deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: fixed;
+      left: 20px;
+      top: 20px;
+      bottom: 20px;
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+      padding-top: 25px;
+      z-index: 1000;
+    }
+
+    .sidebar h2 { width: 100%; text-align: center; color: #e2e8f0; margin-bottom: 15px; font-weight: 600; }
+    .sidebar nav { width: 100%; flex: 1; }
+    .sidebar nav ul { list-style: none; width: 100%; padding: 0; margin: 0; }
+    .sidebar nav ul li a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 20px; color: #f0f0f0; text-decoration: none;
+      border-radius: 10px; margin: 5px 10px; font-weight: 500;
+      transition: all 0.3s;
+    }
+    .sidebar nav ul li a:hover, .sidebar nav ul li a.active {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      transform: translateX(5px);
+      color: white;
+    }
+
+    .logout {
+      display: block; width: calc(100% - 40px); text-align: center;
+      padding: 12px 0; margin: 20px;
+      background: linear-gradient(90deg, #ff6b6b, #ee0979);
+      color: #fff; font-weight: 600; border-radius: 10px; text-decoration: none;
+      box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+      transition: all 0.3s;
+    }
+    .logout:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(238,9,121,0.4); }
+
+    /* === MAIN CONTENT === */
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      margin-left: 290px;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef3f9 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      min-height: 100vh;
+    }
+
+    /* === HEADER === */
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #fff; padding: 18px 25px; border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      position: sticky; top: 0; z-index: 10;
+    }
+
+    header h1 { font-size: 22px; color: #2c3e50; font-weight: 600; }
+    .profile-info {
+      background: linear-gradient(90deg, #ee6afa, #3e0244);
+      color: white; padding: 8px 14px; border-radius: 20px;
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 500; box-shadow: 0 4px 10px rgba(0,114,255,0.3);
+    }
+
+    /* === CARD === */
+    .card {
+      background: #fff; padding: 28px; border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+    }
+    .card h2 {
+      font-size: 18px; color: #0072ff; margin-bottom: 18px;
+      border-left: 4px solid #00c6ff; padding-left: 10px;
+    }
+
+    /* === TABLE === */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    table th, table td { padding: 12px 15px; border-bottom: 1px solid #ddd; text-align: left; }
+    table th { background: #f0f4f8; color: #0072ff; text-transform: uppercase; font-size: 13px; }
+    table tr:hover { background: #f8faff; transition: 0.3s; }
+
+    .btn {
+      padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer;
+      font-weight: 600; transition: all 0.3s ease;
+    }
+    .btn-success {
+      background: linear-gradient(90deg, #00b09b, #96c93d);
+      color: white;
+    }
+    .btn-success:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(0,176,155,0.3);
+    }
+
+    /* === NOTIFIKASI === */
+    .notif {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 14px 20px;
+      color: #fff;
+      font-weight: 500;
+      border-radius: 10px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      z-index: 9999;
+      animation: fadeInOut 3s ease forwards;
+    }
+    .notif.success { background: linear-gradient(90deg, #28a745, #5cd85a); }
+    .notif.error { background: linear-gradient(90deg, #dc3545, #ff6b81); }
+
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateY(-10px); }
+      10%, 90% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-10px); }
+    }
+
+    /* === BIAYA KELUAR === */
+    .biaya-box {
+      margin-top: 25px;
+      background: #e8f9f0;
+      color: #1e5631;
+      border: 2px solid #28a745;
+      border-radius: 10px;
+      padding: 15px 20px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(40,167,69,0.1);
+      font-size: 16px;
+    }
+
+    footer {
+      text-align: center; margin-top: 40px; padding: 15px;
+      font-size: 14px; color: #555; background: #fff;
+      border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    footer span { color: #0072ff; font-weight: 600; }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h2>E - Parking</h2>
+      <nav>
+        <ul>
+          <li><a href="pegawai.html"><i class="fa fa-home"></i> Beranda</a></li>
+          <li><a href="input_kendaraan.html"><i class="fa fa-car"></i> Input Kendaraan</a></li>
+          <li><a href="proses_keluar.html" class="active"><i class="fa fa-door-open"></i> Proses Keluar</a></li>
+          <li><a href="histori_keluar.html"><i class="fa fa-history"></i> Histori Keluar</a></li>
+        </ul>
+      </nav>
+      <a href="login.html" id="logout-link" class="logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+      <header>
+        <h1>Proses Kendaraan Keluar</h1>
+        <div class="profile-info" id="profile-info">
+          <i class="fa fa-user-tie"></i> Memuat...
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Daftar Kendaraan Aktif</h2>
+        <div id="active-list-container"><p>Memuat data...</p></div>
+        <div id="biaya-container"></div>
+      </section>
+
+      <footer>
+        ©2025 <span>E-Parking</span> — Richard A. Sembiring | Ikhlasun Arifin | Abraham P. Tahiya
+      </footer>
+    </main>
+  </div>
+
+  <script src="logout.js"></script>
+  <script>
+    function showNotif(msg, type="success") {
+      const notif = document.createElement("div");
+      notif.className = `notif ${type}`;
+      notif.textContent = msg;
+      document.body.appendChild(notif);
+      setTimeout(() => notif.remove(), 3000);
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const profileInfo = document.getElementById("profile-info");
+      try {
+        const res = await fetch("api.php?action=get_user", { credentials: "include" });
+        const data = await res.json();
+        if (data.ok && data.user && data.user.nama_lengkap)
+          profileInfo.innerHTML = `<i class='fa fa-user-tie'></i> ${data.user.nama_lengkap}`;
+        else profileInfo.innerHTML = `<i class='fa fa-user-tie'></i> Pegawai`;
+      } catch {
+        profileInfo.innerHTML = `<i class='fa fa-user-tie'></i> Pegawai`;
+      }
+
+      await loadActiveVehicles();
+
+      document.getElementById("logout-link").addEventListener("click", (e) => {
+        e.preventDefault();
+        handleLogout();
+      });
+
+      const container = document.getElementById('active-list-container');
+      container.addEventListener('click', (event) => {
+        if (event.target && event.target.classList.contains('btn-close')) {
+          const tiketId = event.target.dataset.id;
+          closeTicket(tiketId);
+        }
+      });
+    });
+
+    async function loadActiveVehicles() {
+      const container = document.getElementById("active-list-container");
+      const biayaBox = document.getElementById("biaya-container");
+      biayaBox.innerHTML = "";
+      try {
+        const res = await fetch("api.php?action=list_active");
+        const data = await res.json();
+
+        if (!data.ok) {
+          container.innerHTML = "<p>Gagal memuat data.</p>";
+          return;
+        }
+
+        const activeVehicles = data.data.filter(v => v.status === 'aktif');
+        if (activeVehicles.length === 0) {
+          container.innerHTML = "<p>Tidak ada kendaraan yang sedang parkir.</p>";
+          return;
+        }
+
+        let html = `<table><thead><tr>
+            <th>ID Tiket</th><th>Plat Nomor</th><th>Jenis</th><th>Waktu Masuk</th><th>Aksi</th>
+          </tr></thead><tbody>`;
+
+        activeVehicles.forEach(row => {
+          html += `<tr>
+              <td>${row.tiket_id}</td>
+              <td>${row.plat_nomor}</td>
+              <td>${row.jenis}</td>
+              <td>${row.waktu_masuk}</td>
+              <td><button class="btn btn-success btn-close" data-id="${row.tiket_id}">
+              <i class="fa fa-check-circle"></i> Selesaikan</button></td>
+            </tr>`;
+        });
+
+        html += "</tbody></table>";
+        container.innerHTML = html;
+      } catch {
+        container.innerHTML = "<p>Error memuat data kendaraan.</p>";
+      }
+    }
+
+    async function closeTicket(tiketId) {
+      if (!confirm(`Proses keluar untuk kendaraan dengan ID tiket ${tiketId}?`)) return;
+      try {
+        const formData = new FormData();
+        formData.append("tiket_id", tiketId);
+
+        const res = await fetch("api.php?action=close_ticket", { method: "POST", body: formData });
+        const result = await res.json();
+
+        const biayaBox = document.getElementById("biaya-container");
+
+        if (result.ok) {
+          const biayaFormat = new Intl.NumberFormat("id-ID").format(result.biaya);
+          showNotif(`Kendaraan berhasil keluar!`, "success");
+          biayaBox.innerHTML = `<div class="biaya-box"> Total Biaya Parkir: <b>Rp ${biayaFormat}</b></div>`;
+          await loadActiveVehicles();
+        } else {
+          showNotif("Gagal memproses keluar: " + (result.error || "Coba lagi"), "error");
+        }
+      } catch {
+        showNotif("Gagal terhubung ke server.", "error");
+      }
+    }
+  </script>
+</body>
+</html>

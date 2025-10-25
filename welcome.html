@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Welcome Sistem Parkir</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .welcome-container {
+      max-width: 800px;
+      margin: 80px auto;
+      text-align: center;
+      padding: 40px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    .welcome-container h1 {
+      margin-bottom: 15px;
+      color: #172b4d;
+    }
+    .welcome-container p {
+      color: #555;
+    }
+    .role-list {
+      display: flex;
+      justify-content: center;
+      margin-top: 30px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .role-card {
+      flex: 1 1 200px;
+      background: #f9f9f9;
+      padding: 25px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #333;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .role-card i {
+      font-size: 40px;
+      margin-bottom: 15px;
+      color: #007bff;
+    }
+    .role-card h2 {
+      margin: 0;
+      font-size: 1.2em;
+      color: #2c3e50;
+    }
+    .role-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+      background: #eef6ff;
+    }
+    .auth-links {
+      margin-top: 30px;
+    }
+    .auth-links a {
+      margin: 0 10px;
+      text-decoration: none;
+      font-weight: bold;
+      color: #007bff;
+    }
+    .auth-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="welcome-container">
+    <h1><i class="fa fa-parking"></i> Selamat Datang di Sistem Parkir</h1>
+    <p>Pilih role untuk masuk ke dashboard sesuai hak akses:</p>
+
+    <div class="role-list">
+      <a href="admin.html" class="role-card">
+        <i class="fa fa-user-shield"></i>
+        <h2>Admin</h2>
+        <p>Kelola user, role, laporan, dan pengaturan sistem.</p>
+      </a>
+      <a href="manager.html" class="role-card">
+        <i class="fa fa-briefcase"></i>
+        <h2>Manager</h2>
+        <p>Lihat laporan, data kendaraan, dan analisis parkir.</p>
+      </a>
+      <a href="pegawai.html" class="role-card">
+        <i class="fa fa-id-card"></i>
+        <h2>Pegawai</h2>
+        <p>Input kendaraan masuk dan proses kendaraan keluar.</p>
+      </a>
+    </div>
+
+    <div class="auth-links">
+      <a href="login.html"><i class="fa fa-sign-in-alt"></i> Login</a> | 
+      <a href="register.html"><i class="fa fa-user-plus"></i> Register</a>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const role = localStorage.getItem("role");
+
+      // PERBAIKAN: Hapus "-dashboard" dari semua nama file
+      if (role === "admin") {
+        window.location.href = "admin.html";
+      } else if (role === "manager") {
+        window.location.href = "manager.html";
+      } else if (role === "pegawai") {
+        window.location.href = "pegawai.html";
+      }
+      // Jika tidak ada role, tetap tampilkan halaman welcome
+    });
+  </script>
+</body>
+</html>
